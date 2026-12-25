@@ -93,7 +93,11 @@ void Game::ChangeState(GameState newState)
       // Not needed
 		break;
 	case RUNNING:
-      // Not needed
+		// The timer does not run in the menus, so it would see the time spent there as one very slow frame
+		// and hold the frame rate down while it recovers. Start it afresh instead.
+		gt.mark();
+		gt.setMinimumFrameTime(0);  // also clears any slow down
+		gt.mark();
 		break;
 	}
 }
@@ -318,9 +322,6 @@ ErrorType Game::StartOfGame()
 {
    // Code to set up your game *********************************************
    // **********************************************************************
-
-	gt.mark();
-	gt.mark();
 
 	objManager.SetLvlManager(&lvlManager); 
 	objManager.SetGameCode(this);
