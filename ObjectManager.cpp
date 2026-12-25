@@ -32,20 +32,6 @@ void ObjectManager::SetGameCode(Game* gameRef)
 {
 	m_gameRef = gameRef;
 }
-void ObjectManager::HandleMessage(Message msg) // this isn't actually called because it caused a crash - so rocks remain between levels - this works well actually
-{
-	if (msg.type == EventType::LEVEL_START)
-	{
-		for (GameObject*& pNext : pObjectList) {
-			if (pNext->GetType() != ObjectType::CURSOR ||pNext->GetType() != ObjectType::SPACESHIP)
-			{
-				delete pNext;
-				pNext = nullptr;
-			}
-		}
-		pObjectList.remove(nullptr);
-	}
-}
 void ObjectManager::CheckAllCollisions()  // handle all collisions between gameobjects
 {
 	std::list<GameObject*>::iterator it1;

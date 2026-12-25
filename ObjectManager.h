@@ -32,5 +32,4 @@ class ObjectManager
 		void SendMsg(Message msg);
 		void SetLvlManager(LevelManager* lvlManager);
 		void SetGameCode(Game* gameRef);
-		void HandleMessage(Message msg);
 };
