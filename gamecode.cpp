@@ -151,6 +151,13 @@ void Game::Shutdown()
 // Placeholder menus  ***************************************************************************
 // **********************************************************************************************
 
+// True when the player presses a key that picks the selected menu option
+static bool ConfirmPressed()
+{
+	MyInputs* pInputs = MyInputs::GetInstance();
+	return pInputs->NewKeyPressed(DIK_RETURN) || pInputs->NewKeyPressed(DIK_SPACE);
+}
+
 // Called each frame when in the pause state. Manages the pause menu
 // which is currently a basic placeholder
 ErrorType Game::PauseMenu()
@@ -196,8 +203,15 @@ ErrorType Game::PauseMenu()
 		m_menuOption=NUMOPTIONS-1;
 	}
 
+	// Escape closes the menu as well as opening it
+	if(pInputs->NewKeyPressed(DIK_ESCAPE))
+	{
+		ChangeState(RUNNING);
+		return SUCCESS;
+	}
+
    // If player chooses an option ....
-	if(pInputs->NewKeyPressed(DIK_RETURN))
+	if(ConfirmPressed())
 	{
 		if(m_menuOption ==0)      // Resume
 		{
@@ -259,7 +273,7 @@ ErrorType Game::MainMenu()
 	}
 
    // User selects an option
-	if(pInputs->NewKeyPressed(DIK_RETURN))
+	if(ConfirmPressed())
 	{
 		if(m_menuOption ==0)          // Play
 		{  
