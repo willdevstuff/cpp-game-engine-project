@@ -4,6 +4,8 @@
 // missiles shot by enemies at the player
 void Missile::Update(float frametime)
 {
+	timeSinceLaunch += frametime;
+
 	// point to playership
 	const float TURNRATE = 5.0f;
 	Vector2D direction = pTarget->GetPosition() - position;
@@ -26,8 +28,10 @@ Missile::Missile():GameObject(ObjectType::MISSILE)
 	LoadImage(L"assets/missile.bmp");
 }
 
-void Missile::Initialise(Vector2D spawnPosition, GameObject* target, ObjectManager* pOM, SoundSystem* soundSys)
+void Missile::Initialise(Vector2D spawnPosition, GameObject* target, ObjectManager* pOM, SoundSystem* soundSys, const GameObject* launcher)
 {
+	pLauncher = launcher;
+	timeSinceLaunch = 0.0f;
 	pTarget = target;
 	position = spawnPosition;
 	angle = (pTarget->GetPosition() - position).angle(); // launch facing the target
@@ -48,22 +52,39 @@ void Missile::HandleCollision(GameObject& other)
 		Deactivate();
 	}
 
-	if (other.GetType() == ObjectType::BULLET)  // explode and destroy if shot
+	if (other.GetType() == ObjectType::BULLET || other.GetType() == ObjectType::ROCK)  // explode if shot, or if it hits a rock
 	{
-		Explosion* pExplosion = new Explosion();
-		pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 1);
-		if (om)
-		{
-			om->AddObject(pExplosion);
-		}
-
-		ObjectManager::Message m;
-		m.type = EventType::ENEMY_DOWN;
-		m.location = position;
-		m.pSource = this;
-		om->SendMsg(m);
-		Deactivate();
+		Explode();
 	}
+
+	if (other.GetType() == ObjectType::ENEMYSHIP && CanHit(other))
+	{
+		Explode();
+	}
+}
+
+// Missiles start out overlapping the ship that fired them, so they ignore it until they have had time to fly clear
+bool Missile::CanHit(const GameObject& target) const
+{
+	const float LAUNCH_SAFETY_TIME = 0.5f;
+	return &target != pLauncher || timeSinceLaunch > LAUNCH_SAFETY_TIME;
+}
+
+void Missile::Explode()
+{
+	Explosion* pExplosion = new Explosion();
+	pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 1);
+	if (om)
+	{
+		om->AddObject(pExplosion);
+	}
+
+	ObjectManager::Message m;
+	m.type = EventType::ENEMY_DOWN;
+	m.location = position;
+	m.pSource = this;
+	om->SendMsg(m);
+	Deactivate();
 }
 
 

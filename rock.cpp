@@ -17,9 +17,10 @@ Rock::Rock() :GameObject(ObjectType::ROCK)
 
 void Rock::HandleCollision( GameObject& other )
 {
-	if (other.GetType() == ObjectType::BULLET) // || other.GetType() == ObjectType::ENEMYBULLET)   // dont let enemies destroy rocks... 
+	if (other.GetType() == ObjectType::BULLET || other.GetType() == ObjectType::MISSILE) // || other.GetType() == ObjectType::ENEMYBULLET)   // dont let enemies destroy rocks... 
 		{
-			--health;
+			if (other.GetType() == ObjectType::MISSILE) health = 0; // missiles break any rock in one hit
+			else --health;
 			p_soundSystem->PlayGetHit();
 
 			if (health <= 0) 

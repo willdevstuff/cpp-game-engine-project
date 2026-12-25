@@ -35,7 +35,7 @@ void EnemyShip::Update(float frametime)
 			Missile* pMissile = new Missile();
 			Vector2D vel;
 			vel.setBearing(angle, 400.0f);
-			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
+			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
 			pObjectManager->AddObject(pMissile);
 			shotTimer = shotCooldown;
 		}
@@ -46,7 +46,7 @@ void EnemyShip::Update(float frametime)
 			Missile* pMissile = new Missile();
 			Vector2D vel;
 			vel.setBearing(angle, 400.0f);
-			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
+			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
 			pObjectManager->AddObject(pMissile);
 			bonusShotTimer = bonusShotCooldown;
 		}
@@ -132,6 +132,13 @@ void EnemyShip::HandleCollision(GameObject& other)
 	if (other.GetType() == ObjectType::BULLET)
 	{
 		--health;
+		p_soundSystem->PlayGetHit();
+	}
+
+	// enemies can be hit by each other's missiles, or by their own if the player leads one back to them
+	if (other.GetType() == ObjectType::MISSILE && static_cast<Missile&>(other).CanHit(*this))
+	{
+		health -= Missile::DAMAGE;
 		p_soundSystem->PlayGetHit();
 	}
 }

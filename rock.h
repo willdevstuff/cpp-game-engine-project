@@ -20,4 +20,4 @@ public:
 	IShape2D& GetShape();
 	void HandleCollision( GameObject& other );
 };
-// rocks that float around the screen, bounce off each other and kill the player on impact. they also block enemy bullets
+// rocks that float around the screen, bounce off each other and kill the player on impact. they also block enemy bullets and missiles
