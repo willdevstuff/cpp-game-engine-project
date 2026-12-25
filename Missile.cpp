@@ -72,11 +72,11 @@ bool Missile::CanHit(const GameObject& target) const
 
 void Missile::Explode()
 {
-	Explosion* pExplosion = new Explosion();
+	auto pExplosion = std::make_unique<Explosion>();
 	pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 	if (om)
 	{
-		om->AddObject(pExplosion);
+		om->AddObject(std::move(pExplosion)); // hand over ownership
 	}
 
 	ObjectManager::Message m;

@@ -30,13 +30,15 @@ void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, 
 
 	m_soundSystem->SetEngineVolume(1); // its quite loud otherwise
 
-	MousePointer* pMousePointer = new MousePointer();
+	auto pNewPointer = std::make_unique<MousePointer>();
+	MousePointer* pMousePointer = pNewPointer.get(); // the ship needs this after we hand it over
 	pMousePointer->Initialise(pControls);
-	m_objManager->AddObject(pMousePointer);
+	m_objManager->AddObject(std::move(pNewPointer));
 
-	pship = new Spaceship();
+	auto pNewShip = std::make_unique<Spaceship>();
+	pship = pNewShip.get(); // enemies use this to find the player
 	pship->Initialise(Vector2D(0, 0), m_objManager, m_soundSystem, pMousePointer, pControls);
-	m_objManager->AddObject(pship);
+	m_objManager->AddObject(std::move(pNewShip));
 }
 void LevelManager::StartLevel() 
 {
@@ -82,17 +84,17 @@ void LevelManager::SpawnRocks(int count)
 	for (int i = 0; i < count; i++)
 	{
 		Vector2D position = RandomPosition();
-		Rock* pRock = new Rock();
+		auto pRock = std::make_unique<Rock>();
 		pRock->Initialise(position, m_objManager, m_soundSystem, 1.0f);
-		m_objManager->AddObject(pRock);
+		m_objManager->AddObject(std::move(pRock)); // hand over ownership
 	}
 }
 
 void LevelManager::SpawnEnemy(int shipLevel, Vector2D position)
 {
-	EnemyShip* pEnemy = new EnemyShip(shipLevel);
+	auto pEnemy = std::make_unique<EnemyShip>(shipLevel);
 	pEnemy->Initialise(position, m_objManager, m_soundSystem, pship);
-	m_objManager->AddObject(pEnemy);
+	m_objManager->AddObject(std::move(pEnemy)); // hand over ownership
 	numEnemies++;
 }
 
@@ -107,9 +109,9 @@ void LevelManager::SpawnEnemies(int shipLevel, int count)
 void LevelManager::SpawnPowerUp(ObjectType type)
 {
 	Vector2D position = RandomPosition();
-	PowerUp* pPowerUp = new PowerUp();
+	auto pPowerUp = std::make_unique<PowerUp>();
 	pPowerUp->Initialise(position, m_objManager, m_soundSystem, type);
-	m_objManager->AddObject(pPowerUp);
+	m_objManager->AddObject(std::move(pPowerUp)); // hand over ownership
 }
 
 void LevelManager::Render()

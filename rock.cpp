@@ -41,11 +41,11 @@ void Rock::HandleCollision( GameObject& other )
 
 				for (int i = 0; i < 3; i++)
 				{
-					Rock* pRock = new Rock();
+					auto pRock = std::make_unique<Rock>();
 					Vector2D pos = position + Vector2D(rand() % 150 - 75, rand() % 150 - 75);
 					//Vector2D vel(rand() % 200 - 100, rand() % 200 - 100);
 					pRock->Initialise(pos, om, p_soundSystem, scale / 2);
-					om->AddObject(pRock);
+					om->AddObject(std::move(pRock)); // hand over ownership
 				}
 			}
 		}

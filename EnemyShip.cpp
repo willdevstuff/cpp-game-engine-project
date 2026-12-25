@@ -33,11 +33,11 @@ void EnemyShip::Update(float frametime)
 
 		if (health <= 0) // die if at 0 health
 		{
-			Explosion* pExplosion = new Explosion();
+			auto pExplosion = std::make_unique<Explosion>();
 			pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 			if (pObjectManager)
 			{
-				pObjectManager->AddObject(pExplosion);
+				pObjectManager->AddObject(std::move(pExplosion)); // hand over ownership
 			}
 
 			ObjectManager::Message m;
@@ -53,21 +53,21 @@ void EnemyShip::Update(float frametime)
 void EnemyShip::FireBullet()
 {
 	p_soundSystem->PlayShot();
-	Bullet* pBullet = new Bullet();
+	auto pBullet = std::make_unique<Bullet>();
 	Vector2D vel;
 	vel.setBearing(angle, 400.0f);
 	pBullet->Initialise(position + vel * 0.1, angle, ObjectType::ENEMYBULLET); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-	pObjectManager->AddObject(pBullet);
+	pObjectManager->AddObject(std::move(pBullet)); // hand over ownership
 }
 
 void EnemyShip::FireMissile()
 {
 	p_soundSystem->PlayMissileLaunch();  // missle shoot SFX
-	Missile* pMissile = new Missile();
+	auto pMissile = std::make_unique<Missile>();
 	Vector2D vel;
 	vel.setBearing(angle, 400.0f);
 	pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-	pObjectManager->AddObject(pMissile);
+	pObjectManager->AddObject(std::move(pMissile)); // hand over ownership
 }
 
 EnemyShip::EnemyShip(int shipLevel):GameObject(ObjectType::ENEMYSHIP)

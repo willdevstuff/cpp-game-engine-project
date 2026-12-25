@@ -63,11 +63,11 @@ void Spaceship::HandleCollision( GameObject& other )
 	{
 		if (other.GetType() == ObjectType::ROCK || other.GetType() == ObjectType::ENEMYBULLET || other.GetType() == ObjectType::MISSILE)
 		{
-			Explosion* pExplosion = new Explosion();
+			auto pExplosion = std::make_unique<Explosion>();
 			pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 			if (pObjectManager) 
 			{
-				pObjectManager->AddObject(pExplosion);
+				pObjectManager->AddObject(std::move(pExplosion)); // hand over ownership
 			}
 			other.Deactivate();
 			ObjectManager::Message m;
@@ -230,11 +230,11 @@ void Spaceship::Update(float frameTime)
 	if ((pInputs->IfMouseLeftDown() || pInputs->KeyPressed(DIK_R)) && (shotTimer <= 0)) // handle shooting
 	{   
 		p_soundSystem->PlayShot();
-		Bullet* pBullet = new Bullet();
+		auto pBullet = std::make_unique<Bullet>();
 		Vector2D vel;
 		vel.setBearing(angle, 400.0f);
 		pBullet->Initialise(position + vel * 0.1, angle, ObjectType::BULLET); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-		pObjectManager->AddObject(pBullet);
+		pObjectManager->AddObject(std::move(pBullet)); // hand over ownership
 		shotTimer = shotCooldown;
 	}
 

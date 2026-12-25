@@ -7,7 +7,7 @@
 
 void ObjectManager::UpdateAll(float frameTime)
 {
-	for (GameObject* nextObj : pObjectList)
+	for (const auto& nextObj : pObjectList)
 	{
 		if (nextObj->isActive)
 			nextObj->Update(frameTime);
@@ -16,7 +16,7 @@ void ObjectManager::UpdateAll(float frameTime)
 
 void ObjectManager::SendMsg(Message msg)
 {
-	for (GameObject* pNext : pObjectList)
+	for (const auto& pNext : pObjectList)
 	{
 		if (pNext)
 			pNext->HandleMessage(msg);  // let gameobjects handle messages
@@ -34,8 +34,8 @@ void ObjectManager::SetGameCode(Game* gameRef)
 }
 void ObjectManager::CheckAllCollisions()  // handle all collisions between gameobjects
 {
-	std::list<GameObject*>::iterator it1;
-	std::list<GameObject*>::iterator it2;
+	std::list<std::unique_ptr<GameObject>>::iterator it1;
+	std::list<std::unique_ptr<GameObject>>::iterator it2;
 	for(it1 = pObjectList.begin(); it1!=pObjectList.end(); it1++)
 	{
 		for (it2 = std::next(it1); it2 != pObjectList.end(); it2++)
@@ -53,35 +53,24 @@ void ObjectManager::CheckAllCollisions()  // handle all collisions between gameo
 
 void ObjectManager::RenderAll() // call all render functions from gameobjects
 {
-	for (GameObject* nextObj : pObjectList) {
+	for (const auto& nextObj : pObjectList)
+	{
 		if (nextObj->isActive)
 		nextObj->Render();
 	}
 	MyDrawEngine::GetInstance()->WriteInt(300, 50, pObjectList.size(), MyDrawEngine::GREEN); // write number of gameobjects - to prove deletion works
 }
 
-void ObjectManager::AddObject(GameObject* pNewObject)
+void ObjectManager::AddObject(std::unique_ptr<GameObject> pNewObject)
 {
-	pObjectList.push_back(pNewObject);
+	pObjectList.push_back(std::move(pNewObject));
 }
 
-void ObjectManager::DeleteAll()  // delete all objs from list and set null pointers
+void ObjectManager::DeleteAll()  // clearing the list deletes every object in it
 {
-	for (GameObject* nextObj : pObjectList) 
-	{
-		delete nextObj;
-		nextObj = nullptr;
-	}
 	pObjectList.clear();
 }
 
 void ObjectManager::DeleteInactive() {
-	for (GameObject*& pNext : pObjectList) {
-		if (!pNext->IsActive()) 
-		{ 
-			delete pNext; 
-			pNext = nullptr; 
-		} 
-	}
-	pObjectList.remove(nullptr);
+	pObjectList.remove_if([](const std::unique_ptr<GameObject>& pObject) { return !pObject->IsActive(); });
 }
