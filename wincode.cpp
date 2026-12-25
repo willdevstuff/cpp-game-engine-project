@@ -164,7 +164,7 @@ int WINAPI WinMain(HINSTANCE hInstance,			// A number that registers the instanc
 	if(CheckCommandLineFor("windowed", lpCmdLine)==true)
 		bFullScreen = false;
 
-	if(CreateDXWindow(L"Shell Engine", 800, 600) == SUCCESS)
+	if(CreateDXWindow(L"Starshift", 800, 600) == SUCCESS)
 	{
 		// The event loop
 		
