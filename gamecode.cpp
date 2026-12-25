@@ -386,11 +386,16 @@ ErrorType Game::Update()
 		}
 	}
 	//MyDrawEngine::GetInstance()->DrawAt(Vector2D(0,0), 1, background, 0, 0); 
-	objManager.UpdateAll(gt.mdFrameTime);
+	// Cap the frame time, as the timer does not run in the menus and would count a whole pause as one frame
+	const float MAX_FRAME_TIME = 0.1f;
+	float frameTime = static_cast<float>(gt.mdFrameTime);
+	if (frameTime > MAX_FRAME_TIME) frameTime = MAX_FRAME_TIME;
+
+	objManager.UpdateAll(frameTime);
 	objManager.RenderAll();
 	objManager.CheckAllCollisions();
 	objManager.DeleteInactive();
-	lvlManager.Update(gt.mdFrameTime);
+	lvlManager.Update(frameTime);
 	lvlManager.Render();
 	gt.mark();
 
