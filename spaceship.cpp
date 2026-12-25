@@ -2,6 +2,9 @@
 #include "myinputs.h"
 #include "AngleUtils.h"
 
+const float NORMAL_SHOT_COOLDOWN = 20.0f;  // frames between shots
+const float POWERUP_SHOT_COOLDOWN = 10.0f; // with the attack powerup
+
 
 Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
 {
@@ -13,7 +16,7 @@ Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
 	velocity.set(0, 0);
 	position.set(0, 0);
 	shotTimer = 0;
-	shotCooldown = 20;
+	shotCooldown = NORMAL_SHOT_COOLDOWN;
 	phased = false;
 	phaseTimer = 2.0f;
 	invulTimer = 4.0f;
@@ -39,7 +42,7 @@ void Spaceship::HandleCollision( GameObject& other )
 {
 	if (other.GetType() == ObjectType::POWERUP_ATK)  // when picking up atk powerup
 	{
-		shotCooldown = 10;
+		shotCooldown = POWERUP_SHOT_COOLDOWN;
 		other.Deactivate();
 		powerUpDuration = 10;
 		p_soundSystem->PlayPowerUp();
@@ -191,12 +194,12 @@ void Spaceship::Update(float frameTime)
 		phaseCooldown -= frameTime;
 	}
 
-	if (shotCooldown == 10) // if powerup active, tick down its timer
+	if (shotCooldown == POWERUP_SHOT_COOLDOWN) // if powerup active, tick down its timer
 	{
 		powerUpDuration -= frameTime;
 			if (powerUpDuration <= 0)
 			{
-				shotCooldown = 40;
+				shotCooldown = NORMAL_SHOT_COOLDOWN;
 			}
 	}
 	collisionShape.PlaceAt(position, 30);
