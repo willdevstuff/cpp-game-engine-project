@@ -12,6 +12,7 @@ void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, 
 {
 	shipImage = MyDrawEngine::GetInstance()->LoadPicture(L"assets/ship.bmp");
 	playerLives = 4;
+	score = 0;
 	endLevelTimer = 5.0f;
 	m_objManager = pObjManager;
 	m_soundSystem = pSoundSystem;
