@@ -6,6 +6,9 @@
 #include "MousePointer.h"
 #include "EnemyShip.h"
 #include "Missile.h"
+
+const float SHAKE_PER_EXPLOSION = 0.67f; // seconds of screen shake each explosion adds
+
 // Level Manager. Handles player stats, drawing info to screen, spawning enemies for each level, and other events
 
 void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, const ControlSettings* pControls)
@@ -17,7 +20,7 @@ void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, 
 	m_objManager = pObjManager;
 	m_soundSystem = pSoundSystem;
 	levelNumber = 0;
-	m_framesToFreeze = 0;
+	m_shakeTime = 0.0f;
 	isOver = false;
 
 	m_soundSystem->SetEngineVolume(1); // its quite loud otherwise
@@ -177,7 +180,7 @@ void LevelManager::EnemyDead()
 void LevelManager::PlayerDead()
 {
 	playerLives--;
-	m_framesToFreeze = m_framesToFreeze +  40;
+	m_shakeTime += SHAKE_PER_EXPLOSION;
 }
 
 
@@ -203,7 +206,7 @@ void LevelManager::HandleMessage(ObjectManager::Message msg)
 
 	if (msg.type == EventType::ENEMY_DOWN)
 	{
-		m_framesToFreeze = m_framesToFreeze + 40;
+		m_shakeTime += SHAKE_PER_EXPLOSION;
 		if(msg.pSource->GetType() != ObjectType::MISSILE) EnemyDead(); // dont count missiles as enemies, but still cause the explosion shake
 	}
 
@@ -229,9 +232,9 @@ void LevelManager::AddScore(int scoreGained)
 
 void LevelManager::Update(float frametime)
 {
-	if (m_framesToFreeze > 0) // screen shake on explosions
+	if (m_shakeTime > 0) // screen shake on explosions
 	{
-		m_framesToFreeze--;
+		m_shakeTime -= frametime;
 
 		MyDrawEngine::GetInstance()->theCamera.PlaceAt(Vector2D(rand() % 24 - 12.0f, rand() % 24 - 12.0f));
 	}

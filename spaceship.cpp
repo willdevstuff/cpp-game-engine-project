@@ -2,8 +2,8 @@
 #include "myinputs.h"
 #include "AngleUtils.h"
 
-const float NORMAL_SHOT_COOLDOWN = 20.0f;  // frames between shots
-const float POWERUP_SHOT_COOLDOWN = 10.0f; // with the attack powerup
+const float NORMAL_SHOT_COOLDOWN = 0.33f;  // seconds between shots
+const float POWERUP_SHOT_COOLDOWN = 0.166f; // with the attack powerup
 
 
 Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
@@ -64,7 +64,7 @@ void Spaceship::HandleCollision( GameObject& other )
 		if (other.GetType() == ObjectType::ROCK || other.GetType() == ObjectType::ENEMYBULLET || other.GetType() == ObjectType::MISSILE)
 		{
 			Explosion* pExplosion = new Explosion();
-			pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 1);
+			pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 			if (pObjectManager) 
 			{
 				pObjectManager->AddObject(pExplosion);
@@ -205,7 +205,7 @@ void Spaceship::Update(float frameTime)
 			}
 	}
 	collisionShape.PlaceAt(position, 30);
-	shotTimer--;
+	shotTimer -= frameTime;
 	MyInputs* pInputs = MyInputs::GetInstance();
 	pInputs->SampleKeyboard(); // sample the keyboard once per frame...
 	pInputs->SampleMouse();

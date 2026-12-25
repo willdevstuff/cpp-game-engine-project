@@ -26,7 +26,7 @@ void Rock::HandleCollision( GameObject& other )
 			if (health <= 0) 
 			{
 				/*Explosion* pExplosion = new Explosion();
-				pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 2);
+				pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 2);
 				if (om)
 				{
 					om->AddObject(pExplosion);

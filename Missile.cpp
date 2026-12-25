@@ -73,7 +73,7 @@ bool Missile::CanHit(const GameObject& target) const
 void Missile::Explode()
 {
 	Explosion* pExplosion = new Explosion();
-	pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 1);
+	pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 	if (om)
 	{
 		om->AddObject(pExplosion);

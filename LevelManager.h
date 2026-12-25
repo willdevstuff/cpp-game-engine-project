@@ -15,7 +15,7 @@ private:
 	float endLevelTimer;
 	int numEnemies;
 	int playerLives;
-	float m_framesToFreeze;
+	float m_shakeTime; // seconds of screen shake left
 	PictureIndex shipImage;
 	ObjectManager* m_objManager;
 	SoundSystem* m_soundSystem;

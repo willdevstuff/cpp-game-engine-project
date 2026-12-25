@@ -53,7 +53,7 @@ void Explosion::Render()
 
 void Explosion::Update(float frametime) // move through images in array
 {
-	currentImage += m_speed;
+	currentImage += m_speed * frametime; // speed is in images per second
 
 	if (currentImage >= 8)
 	{

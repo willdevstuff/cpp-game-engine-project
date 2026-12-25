@@ -6,8 +6,8 @@ void EnemyShip::Update(float frametime)
 {
 	if (p_PlayerShip != NULL)
 	{
-		shotTimer--;  // shot cooldown
-		bonusShotTimer--;
+		shotTimer -= frametime;  // shot cooldown, in seconds
+		bonusShotTimer -= frametime;
 		collisionShape.PlaceAt(position, 30);
 
 		/////////////////////////// point to player
@@ -66,7 +66,7 @@ void EnemyShip::Update(float frametime)
 		if (health <= 0) // die if at 0 health
 		{
 			Explosion* pExplosion = new Explosion();
-			pExplosion->Initialise(position, 5.0, 0.1, p_soundSystem, 1);
+			pExplosion->Initialise(position, 5.0f, 6.0f, p_soundSystem, 1);
 			if (pObjectManager)
 			{
 				pObjectManager->AddObject(pExplosion);
@@ -97,20 +97,20 @@ EnemyShip::EnemyShip(int shipLevel):GameObject(ObjectType::ENEMYSHIP)
 	{
 	case 1:
 		health = 2;
-		shotCooldown = 20;
+		shotCooldown = 0.33f;
 		LoadImage(L"assets/turret.bmp");
 		break;
 	case 2:
 		health = 3;
-		shotCooldown = 500;
+		shotCooldown = 8.3f;
 		scale = 0.75;
 		LoadImage(L"assets/harrasser.bmp");
 		break;
 	case 3:
 		LoadImage(L"assets/boss.bmp");
 		health = 25;
-		shotCooldown = 10;
-		bonusShotCooldown = 300;
+		shotCooldown = 0.166f;
+		bonusShotCooldown = 5.0f;
 		break;
 	}
 
