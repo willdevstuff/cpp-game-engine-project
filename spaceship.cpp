@@ -19,6 +19,7 @@ Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
 	invulTimer = 4.0f;
 	phaseCooldown = 0.0f;
 	keyTurnSpeed = 0.0f;
+	godMode = false;
 }
 
 IShape2D& Spaceship::GetShape() 
@@ -53,7 +54,7 @@ void Spaceship::HandleCollision( GameObject& other )
 		other.Deactivate();
 		p_soundSystem->PlayPowerUp();
 	}
-	if (!invincible && !phased) // if not invulnerable, and colliding with hostile object, explode and lose life
+	if (!invincible && !phased && !godMode) // if not invulnerable, and colliding with hostile object, explode and lose life
 	{
 		if (other.GetType() == ObjectType::ROCK || other.GetType() == ObjectType::ENEMYBULLET || other.GetType() == ObjectType::MISSILE)
 		{
@@ -98,6 +99,11 @@ void Spaceship::Initialise(Vector2D spawnPosition, ObjectManager* pObjMan, Sound
 void Spaceship::Render()
 {
 	GameObject::Render();
+
+	if (godMode)
+	{
+		MyDrawEngine::GetInstance()->WriteText(850, 50, L"GOD MODE (F1)", MyDrawEngine::GREEN);
+	}
 
 	if (!phased && phaseCooldown <= 0) // tell player phase is ready
 	{
@@ -198,6 +204,10 @@ void Spaceship::Update(float frameTime)
 	MyInputs* pInputs = MyInputs::GetInstance();
 	pInputs->SampleKeyboard(); // sample the keyboard once per frame...
 	pInputs->SampleMouse();
+
+#ifdef _DEBUG
+	if (pInputs->NewKeyPressed(DIK_F1)) godMode = !godMode; // testing cheat, left out of release builds
+#endif
 
 	if (pControls->aimMode == AimMode::MOUSE) AimWithMouse();
 	else AimWithKeyboard(frameTime);

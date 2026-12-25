@@ -14,6 +14,7 @@ private:
 	bool invincible;
 	float invulTimer;
 	bool phased;
+	bool godMode; // takes no damage, toggled with F1 in debug builds
 	float phaseTimer;
 	float phaseCooldown;
 	float shotTimer;
