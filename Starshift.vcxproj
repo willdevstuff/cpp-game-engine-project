@@ -168,6 +168,7 @@
     <ClInclude Include="AngleUtils.h" />
     <ClInclude Include="bullet.h" />
     <ClInclude Include="camera.h" />
+    <ClInclude Include="ControlSettings.h" />
     <ClInclude Include="EnemyShip.h" />
     <ClInclude Include="ErrorLogger.h" />
     <ClInclude Include="errortype.h" />

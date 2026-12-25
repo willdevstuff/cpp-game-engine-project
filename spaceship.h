@@ -1,6 +1,7 @@
 #pragma once
 #include "gameobject.h"
 #include "MousePointer.h"
+#include "ControlSettings.h"
 #include "bullet.h"
 #include "Explosion.h"
 
@@ -20,13 +21,17 @@ private:
 	float powerUpDuration;
 	Circle2D collisionShape;
 	MousePointer* pMP;
+	const ControlSettings* pControls;
+	float keyTurnSpeed; // how fast the arrow keys are turning the ship, in radians per second
+	void AimWithMouse();
+	void AimWithKeyboard(float frameTime);
 	PictureIndex invulImage;
 	PictureIndex plasmaImage;
 public:
 	void Update(float frametime);
 	Spaceship();
 	void Render() override;
-	void Initialise(Vector2D spawnPosition, ObjectManager* pObjMan, SoundSystem* pSoundSystem, MousePointer* pMousePointer);
+	void Initialise(Vector2D spawnPosition, ObjectManager* pObjMan, SoundSystem* pSoundSystem, MousePointer* pMousePointer, const ControlSettings* pControlSettings);
 	IShape2D& GetShape();
 	void HandleCollision( GameObject& other );
 	void Respawn();

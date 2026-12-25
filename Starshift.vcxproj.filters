@@ -149,6 +149,9 @@
     <ClInclude Include="PowerUp.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ControlSettings.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="EnemyShip.h">
       <Filter>Header Files</Filter>
     </ClInclude>

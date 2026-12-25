@@ -155,8 +155,8 @@ ErrorType Game::PauseMenu()
 
 	MyDrawEngine::GetInstance()->WriteText(450,220, L"Paused", MyDrawEngine::WHITE);
 
-	const int NUMOPTIONS = 2;
-	wchar_t options[NUMOPTIONS][11] = {L"Resume", L"Main menu"};
+	const int NUMOPTIONS = 3;
+	const wchar_t* options[NUMOPTIONS] = {L"Resume", AimModeText(), L"Main menu"};
 
    // Display menu options
 	for(int i=0;i<NUMOPTIONS;i++)
@@ -199,7 +199,11 @@ ErrorType Game::PauseMenu()
 		{
 			ChangeState(RUNNING);  // Go back to running the game
 		}
-		if (m_menuOption == 1)      // Quit
+		if (m_menuOption == 1)      // Switch between mouse and keyboard aiming
+		{
+			ToggleAimMode();
+		}
+		if (m_menuOption == 2)      // Quit
 		{
 			ReturnToMenu();
 		}
@@ -215,8 +219,8 @@ ErrorType Game::MainMenu()
 {
 	MyDrawEngine::GetInstance()->WriteText(450,220, L"Main menu", MyDrawEngine::WHITE);
 
-	const int NUMOPTIONS = 2;
-	wchar_t options[NUMOPTIONS][15] = {L"Start game", L"Exit"};
+	const int NUMOPTIONS = 3;
+	const wchar_t* options[NUMOPTIONS] = {L"Start game", AimModeText(), L"Exit"};
 
    // Display the options
 	for(int i=0;i<NUMOPTIONS;i++)
@@ -259,7 +263,12 @@ ErrorType Game::MainMenu()
 			ChangeState(RUNNING);      // Run it
 		}
 
-		if(m_menuOption ==1)          //Quit
+		if(m_menuOption ==1)          // Switch between mouse and keyboard aiming
+		{
+			ToggleAimMode();
+		}
+
+		if(m_menuOption ==2)          //Quit
 		{
 			ChangeState(GAMEOVER);
 		}
@@ -269,6 +278,15 @@ ErrorType Game::MainMenu()
 }
 
 // custom functions below - OWN WORK
+void Game::ToggleAimMode()
+{
+	controls.aimMode = (controls.aimMode == AimMode::MOUSE) ? AimMode::KEYBOARD : AimMode::MOUSE;
+}
+const wchar_t* Game::AimModeText() const
+{
+	if (controls.aimMode == AimMode::MOUSE) return L"Aim: Mouse (left click to shoot)";
+	return L"Aim: Keyboard (arrow keys, R to shoot)";
+}
 void Game::ReturnToMenu()
 {
 	EndOfGame(); // Clear up the game
@@ -309,7 +327,7 @@ ErrorType Game::StartOfGame()
 
 	soundSystem.LoadSounds();
 
-	lvlManager.SetUp(&objManager, &soundSystem);
+	lvlManager.SetUp(&objManager, &soundSystem, &controls);
 	lvlManager.StartLevel();
 
 	//background = MyDrawEngine::GetInstance()->LoadPicture(L"assets/placeholder_background.bmp");

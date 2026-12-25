@@ -1,8 +1,9 @@
 #include "MousePointer.h"
 #include "myinputs.h"
 //cursor for player to use
-void MousePointer::Initialise() 
+void MousePointer::Initialise(const ControlSettings* pControlSettings)
 {
+	pControls = pControlSettings;
 	position.set(0, 0);
 	LoadImage(L"assets/crosshairblue.bmp"); // default to blue
 	isActive = true;
@@ -24,13 +25,16 @@ void MousePointer::Update(float frametime)
 	MyInputs* pInputs = MyInputs::GetInstance();
 	pInputs->SampleMouse();
 
-	position.XValue = position.XValue + pInputs->GetMouseDX();
-	position.YValue = position.YValue - pInputs->GetMouseDY();
+	if (pControls->aimMode == AimMode::MOUSE) // in keyboard mode the ship places the crosshair instead
+	{
+		position.XValue = position.XValue + pInputs->GetMouseDX();
+		position.YValue = position.YValue - pInputs->GetMouseDY();
 
-	if (position.XValue > 1800) position.XValue = 1800; // clamp so it cant go offscreen
-	if (position.XValue < -1800) position.XValue = -1800;
-	if (position.YValue > 1000) position.YValue = 1000;
-	if (position.YValue < -1000) position.YValue = -1000;
+		if (position.XValue > 1800) position.XValue = 1800; // clamp so it cant go offscreen
+		if (position.XValue < -1800) position.XValue = -1800;
+		if (position.YValue > 1000) position.YValue = 1000;
+		if (position.YValue < -1000) position.YValue = -1000;
+	}
 
 	angle = angle + 1 * frametime;
 	collisionShape.PlaceAt(position, 60);
@@ -40,6 +44,11 @@ void MousePointer::Update(float frametime)
 		//shooting is handled inside the spaceship class
 	}
 
+}
+
+void MousePointer::SetPosition(Vector2D newPosition)
+{
+	position = newPosition;
 }
 
 MousePointer::MousePointer():GameObject(ObjectType::CURSOR)

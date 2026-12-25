@@ -13,6 +13,7 @@
 #include "gameobject.h"
 #include "ObjectManager.h"
 #include "LevelManager.h"
+#include "ControlSettings.h"
 
 // This is a hack for reading keyboard in situations where you don't want to
 // use a full input system.
@@ -48,6 +49,11 @@ private:
 	ObjectManager objManager;
 	LevelManager lvlManager;
 	SoundSystem soundSystem;
+	ControlSettings controls;       // kept here so the choice lasts between games
+
+	void ToggleAimMode();
+	const wchar_t* AimModeText() const; // menu label for the current aim mode
+
 	//PictureIndex background; <-- didnt seem to work
 
 	// booleans to control gamestate

@@ -8,7 +8,7 @@
 #include "Missile.h"
 // Level Manager. Handles player stats, drawing info to screen, spawning enemies for each level, and other events
 
-void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem)
+void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, const ControlSettings* pControls)
 {
 	shipImage = MyDrawEngine::GetInstance()->LoadPicture(L"assets/ship.bmp");
 	playerLives = 4;
@@ -22,11 +22,11 @@ void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem)
 	m_soundSystem->SetEngineVolume(1); // its quite loud otherwise
 
 	MousePointer* pMousePointer = new MousePointer();
-	pMousePointer->Initialise();
+	pMousePointer->Initialise(pControls);
 	m_objManager->AddObject(pMousePointer);
 
 	pship = new Spaceship();
-	pship->Initialise(Vector2D(0, 0), m_objManager, m_soundSystem, pMousePointer);
+	pship->Initialise(Vector2D(0, 0), m_objManager, m_soundSystem, pMousePointer, pControls);
 	m_objManager->AddObject(pship);
 }
 void LevelManager::StartLevel() 

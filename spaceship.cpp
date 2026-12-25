@@ -1,5 +1,6 @@
 #include "spaceship.h"
 #include "myinputs.h"
+#include "AngleUtils.h"
 
 
 Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
@@ -17,6 +18,7 @@ Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
 	phaseTimer = 2.0f;
 	invulTimer = 4.0f;
 	phaseCooldown = 0.0f;
+	keyTurnSpeed = 0.0f;
 }
 
 IShape2D& Spaceship::GetShape() 
@@ -80,9 +82,10 @@ void Spaceship::Respawn() // respawn at center of screen and get given some temp
 	//LoadImage(L"assets/ship_invul.bmp");
 }
 
-void Spaceship::Initialise(Vector2D spawnPosition, ObjectManager* pObjMan, SoundSystem* pSoundSystem, MousePointer* pMousePointer)
+void Spaceship::Initialise(Vector2D spawnPosition, ObjectManager* pObjMan, SoundSystem* pSoundSystem, MousePointer* pMousePointer, const ControlSettings* pControlSettings)
 {
 	pMP = pMousePointer;
+	pControls = pControlSettings;
 	isActive = true;
 	invulImage = LoadImage(L"assets/ship_invul.bmp");
 	plasmaImage = LoadImage(L"assets/plasma.bmp");
@@ -118,6 +121,42 @@ void Spaceship::Render()
 	}
 
 }
+void Spaceship::AimWithMouse()
+{
+	// point straight at the cursor, with no turn rate, so aiming feels responsive
+	Vector2D direction = pMP->GetPosition() - position;
+	angle = direction.angle();
+}
+
+void Spaceship::AimWithKeyboard(float frameTime)
+{
+	const float MIN_TURN_SPEED = 1.5f;      // speed when a key is first pressed, slow so taps give fine aim
+	const float MAX_TURN_SPEED = 5.0f;
+	const float TURN_ACCELERATION = 10.0f;  // how quickly holding a key builds up to full speed
+	const float CROSSHAIR_DISTANCE = 400.0f;
+
+	MyInputs* pInputs = MyInputs::GetInstance();
+	int turnDirection = 0; // 1 is clockwise, -1 is anticlockwise
+	if (pInputs->KeyPressed(DIK_RIGHT)) turnDirection++;
+	if (pInputs->KeyPressed(DIK_LEFT)) turnDirection--;
+
+	if (turnDirection == 0)
+	{
+		keyTurnSpeed = MIN_TURN_SPEED;
+	}
+	else
+	{
+		angle = WrapAngle(angle + turnDirection * keyTurnSpeed * frameTime);
+		keyTurnSpeed += TURN_ACCELERATION * frameTime;
+		if (keyTurnSpeed > MAX_TURN_SPEED) keyTurnSpeed = MAX_TURN_SPEED;
+	}
+
+	// keep the crosshair in front of the ship, to show where shots will go
+	Vector2D offset;
+	offset.setBearing(angle, CROSSHAIR_DISTANCE);
+	pMP->SetPosition(position + offset);
+}
+
 void Spaceship::Update(float frameTime)
 {
 	if (invincible) // tick invincibility timer down
@@ -160,9 +199,8 @@ void Spaceship::Update(float frameTime)
 	pInputs->SampleKeyboard(); // sample the keyboard once per frame...
 	pInputs->SampleMouse();
 
-	// point straight at the cursor, with no turn rate, so aiming feels responsive
-	Vector2D direction = pMP->GetPosition() - position;
-	angle = direction.angle();
+	if (pControls->aimMode == AimMode::MOUSE) AimWithMouse();
+	else AimWithKeyboard(frameTime);
 
 	//handle movement inputs
 	if (pInputs->KeyPressed(DIK_W)) { speed.YValue += 800 * frameTime; p_soundSystem->StartEngineSound(); }
@@ -174,7 +212,7 @@ void Spaceship::Update(float frameTime)
 	position += speed * frameTime;  // handle movement
 
 	
-	if (pInputs->IfMouseLeftDown() && (shotTimer <= 0)) // handle shooting
+	if ((pInputs->IfMouseLeftDown() || pInputs->KeyPressed(DIK_R)) && (shotTimer <= 0)) // handle shooting
 	{   
 		p_soundSystem->PlayShot();
 		Bullet* pBullet = new Bullet();
