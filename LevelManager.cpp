@@ -9,6 +9,11 @@
 
 const float SHAKE_PER_EXPLOSION = 0.67f; // seconds of screen shake each explosion adds
 
+// enemy ship levels, see the EnemyShip constructor for what each one does
+const int TURRET = 1;
+const int LAUNCHER = 2;
+const int BOSS = 3;
+
 // Level Manager. Handles player stats, drawing info to screen, spawning enemies for each level, and other events
 
 void LevelManager::SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, const ControlSettings* pControls)
@@ -37,106 +42,74 @@ void LevelManager::StartLevel()
 {
 	isOver = false;
 	levelNumber++;
+	numEnemies = 0; // SpawnEnemy counts them back up
 
-	int randX;
-	int randY;
-
-	int screenWidth = MyDrawEngine::GetInstance()->GetViewport().GetBottomRight().XValue;
-	int screenHeight = MyDrawEngine::GetInstance()->GetViewport().GetTopRight().YValue;
-
-	if (levelNumber == 1) // level one, create rocks and 6 turret enemies
+	switch (levelNumber)
 	{
-		
-		for (int i = 0; i < 20; i++)
-		{
-			randX = rand() % (screenWidth * 2) + (-screenWidth);
-			randY = rand() % (screenHeight * 2) + (-screenHeight);
+	case 1: // rocks and turrets
+		SpawnRocks(20);
+		SpawnEnemies(TURRET, 6);
+		break;
 
-			Rock* prock = new Rock();
-			prock->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, 1.0f);
-			m_objManager->AddObject(prock);
-		}
+	case 2: // turrets backed up by missile launchers
+		SpawnEnemies(LAUNCHER, 4);
+		SpawnEnemies(TURRET, 4);
+		break;
 
-		for (int i = 0; i < 6; i++)
-		{
-			randX = rand() % (screenWidth * 2) + (-screenWidth);
-			randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-			EnemyShip* pEnemy = new EnemyShip(1);
-			pEnemy->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, pship);
-			m_objManager->AddObject(pEnemy);
-		}
-		numEnemies = 6;
-
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-		PowerUp* pPowerUp = new PowerUp();
-		pPowerUp->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_ATK); // these create 2 powerups to pick up
-		m_objManager->AddObject(pPowerUp);
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-		PowerUp* pPowerUp2 = new PowerUp();
-		pPowerUp2->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_LIFE);
-		m_objManager->AddObject(pPowerUp2);
+	case 3: // the boss, just above the centre of the screen
+		SpawnEnemy(BOSS, Vector2D(0, 100));
+		break;
 	}
 
-	
-	if (levelNumber == 2) // lvl 2, create turret and missile launcher enemies
+	// every level has one of each powerup to find
+	SpawnPowerUp(ObjectType::POWERUP_ATK);
+	SpawnPowerUp(ObjectType::POWERUP_LIFE);
+}
+
+// Picks a random point anywhere on the screen, where (0, 0) is the centre
+Vector2D LevelManager::RandomPosition() const
+{
+	int screenWidth = static_cast<int>(MyDrawEngine::GetInstance()->GetViewport().GetBottomRight().XValue);
+	int screenHeight = static_cast<int>(MyDrawEngine::GetInstance()->GetViewport().GetTopRight().YValue);
+
+	int x = rand() % (screenWidth * 2) - screenWidth;
+	int y = rand() % (screenHeight * 2) - screenHeight;
+	return Vector2D(static_cast<float>(x), static_cast<float>(y));
+}
+
+void LevelManager::SpawnRocks(int count)
+{
+	for (int i = 0; i < count; i++)
 	{
-		
-		for (int i = 0; i < 4; i++)
-		{
-			randX = rand() % (screenWidth * 2) + (-screenWidth);
-			randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-			EnemyShip* pEnemyShip = new EnemyShip(2);
-			pEnemyShip->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, pship);
-			m_objManager->AddObject(pEnemyShip);
-		}
-		for (int i = 0; i < 4; i++)
-		{
-			randX = rand() % (screenWidth * 2) + (-screenWidth);
-			randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-			EnemyShip* pEnemy = new EnemyShip(1);
-			pEnemy->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, pship);
-			m_objManager->AddObject(pEnemy);
-		}
-		numEnemies = 8;
-
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-		PowerUp* pPowerUp = new PowerUp();
-		pPowerUp->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_ATK);
-		m_objManager->AddObject(pPowerUp);
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-		PowerUp* pPowerUp2 = new PowerUp();
-		pPowerUp2->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_LIFE);
-		m_objManager->AddObject(pPowerUp2);
+		Vector2D position = RandomPosition();
+		Rock* pRock = new Rock();
+		pRock->Initialise(position, m_objManager, m_soundSystem, 1.0f);
+		m_objManager->AddObject(pRock);
 	}
+}
 
-	if (levelNumber == 3) // level three, create boss
+void LevelManager::SpawnEnemy(int shipLevel, Vector2D position)
+{
+	EnemyShip* pEnemy = new EnemyShip(shipLevel);
+	pEnemy->Initialise(position, m_objManager, m_soundSystem, pship);
+	m_objManager->AddObject(pEnemy);
+	numEnemies++;
+}
+
+void LevelManager::SpawnEnemies(int shipLevel, int count)
+{
+	for (int i = 0; i < count; i++)
 	{
-		EnemyShip* pEnemy = new EnemyShip(3);
-		pEnemy->Initialise(Vector2D(0, 100), m_objManager, m_soundSystem, pship);
-		m_objManager->AddObject(pEnemy);
-		numEnemies = 1;
-
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-
-		PowerUp* pPowerUp = new PowerUp();
-		pPowerUp->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_ATK);
-		m_objManager->AddObject(pPowerUp);
-		randX = rand() % (screenWidth * 2) + (-screenWidth);
-		randY = rand() % (screenHeight * 2) + (-screenHeight);
-		PowerUp* pPowerUp2 = new PowerUp();
-		pPowerUp2->Initialise(Vector2D(randX, randY), m_objManager, m_soundSystem, ObjectType::POWERUP_LIFE);
-		m_objManager->AddObject(pPowerUp2);
+		SpawnEnemy(shipLevel, RandomPosition());
 	}
+}
+
+void LevelManager::SpawnPowerUp(ObjectType type)
+{
+	Vector2D position = RandomPosition();
+	PowerUp* pPowerUp = new PowerUp();
+	pPowerUp->Initialise(position, m_objManager, m_soundSystem, type);
+	m_objManager->AddObject(pPowerUp);
 }
 
 void LevelManager::Render()

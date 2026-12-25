@@ -3,6 +3,7 @@
 #include "ObjectManager.h"
 #include "SoundSystem.h"
 class Spaceship;
+enum class ObjectType;
 struct ControlSettings;
 
 // Level Manager. Handles player stats, drawing info to screen, spawning enemies for each level, and other events.
@@ -21,6 +22,13 @@ private:
 	SoundSystem* m_soundSystem;
 	Spaceship* pship;
 	bool isOver;
+
+	// helpers for StartLevel
+	Vector2D RandomPosition() const;
+	void SpawnRocks(int count);
+	void SpawnEnemy(int shipLevel, Vector2D position);
+	void SpawnEnemies(int shipLevel, int count);
+	void SpawnPowerUp(ObjectType type);
 public:
 	void StartLevel();
 	void SetUp(ObjectManager* pObjManager, SoundSystem* pSoundSystem, const ControlSettings* pControls);
