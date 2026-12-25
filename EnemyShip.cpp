@@ -17,48 +17,16 @@ void EnemyShip::Update(float frametime)
 
 		angle = TurnTowards(angle, desiredAngle, TURNRATE * frametime);
 
-
-		if (shotTimer <= 0 && m_shipLevel == 1) // handle shooting for type 1 ships (bullet turrets)
+		if (m_shipLevel == 3 && bonusShotTimer <= 0) // the boss also fires missiles
 		{
-			p_soundSystem->PlayShot();
-			Bullet* pBullet = new Bullet();
-			Vector2D vel;
-			vel.setBearing(angle, 400.0f);
-			pBullet->Initialise(position + vel * 0.1, angle, ObjectType::ENEMYBULLET); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-			pObjectManager->AddObject(pBullet);
-			shotTimer = shotCooldown;
-		}
-
-		if (shotTimer <= 0 && m_shipLevel == 2) // handle shooting for type 2 ships (missile launchers)
-		{
-			p_soundSystem->PlayMissileLaunch();  // missle shoot SFX
-			Missile* pMissile = new Missile();
-			Vector2D vel;
-			vel.setBearing(angle, 400.0f);
-			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-			pObjectManager->AddObject(pMissile);
-			shotTimer = shotCooldown;
-		}
-
-		if (bonusShotTimer <= 0 && m_shipLevel == 3) // handle shooting missiles for boss ship
-		{
-			p_soundSystem->PlayMissileLaunch();
-			Missile* pMissile = new Missile();
-			Vector2D vel;
-			vel.setBearing(angle, 400.0f);
-			pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-			pObjectManager->AddObject(pMissile);
+			FireMissile();
 			bonusShotTimer = bonusShotCooldown;
 		}
 
-		if (shotTimer <= 0 && m_shipLevel == 3) // handle shooting bullets for boss ship 
+		if (shotTimer <= 0)
 		{
-			p_soundSystem->PlayShot();
-			Bullet* pBullet = new Bullet();
-			Vector2D vel;
-			vel.setBearing(angle, 400.0f);
-			pBullet->Initialise(position + vel * 0.1, angle, ObjectType::ENEMYBULLET); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
-			pObjectManager->AddObject(pBullet);
+			if (m_shipLevel == 2) FireMissile();
+			else FireBullet();
 			shotTimer = shotCooldown;
 		}
 
@@ -80,6 +48,26 @@ void EnemyShip::Update(float frametime)
 			Deactivate();
 		}
 	}
+}
+
+void EnemyShip::FireBullet()
+{
+	p_soundSystem->PlayShot();
+	Bullet* pBullet = new Bullet();
+	Vector2D vel;
+	vel.setBearing(angle, 400.0f);
+	pBullet->Initialise(position + vel * 0.1, angle, ObjectType::ENEMYBULLET); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
+	pObjectManager->AddObject(pBullet);
+}
+
+void EnemyShip::FireMissile()
+{
+	p_soundSystem->PlayMissileLaunch();  // missle shoot SFX
+	Missile* pMissile = new Missile();
+	Vector2D vel;
+	vel.setBearing(angle, 400.0f);
+	pMissile->Initialise(position + vel * 0.1, p_PlayerShip, pObjectManager, p_soundSystem, this); // adjust the '0.1' value higher to spawn further away from ship. vice versa.
+	pObjectManager->AddObject(pMissile);
 }
 
 EnemyShip::EnemyShip(int shipLevel):GameObject(ObjectType::ENEMYSHIP)
