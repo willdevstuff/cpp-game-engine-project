@@ -88,6 +88,9 @@ EnemyShip::EnemyShip(int shipLevel):GameObject(ObjectType::ENEMYSHIP)
 	angle = 0.0f;
 	transparency = 0.0f;
 	m_shipLevel = shipLevel;
+	shotTimer = 0.0f; // ready to fire as soon as it spawns
+	bonusShotTimer = 0.0f;
+	bonusShotCooldown = 0.0f; // only the boss uses this, and sets it below
 
 	// pass in the ship type ranging from 1,2,3 and set image/health etc accordingly 
 	switch (m_shipLevel)

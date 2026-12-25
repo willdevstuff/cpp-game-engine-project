@@ -17,8 +17,10 @@ Spaceship::Spaceship():GameObject(ObjectType::SPACESHIP)
 	position.set(0, 0);
 	shotTimer = 0;
 	shotCooldown = NORMAL_SHOT_COOLDOWN;
+	powerUpDuration = 0.0f;
 	phased = false;
 	phaseTimer = 2.0f;
+	invincible = true; // start with a shield, the same as after respawning
 	invulTimer = 4.0f;
 	phaseCooldown = 0.0f;
 	keyTurnSpeed = 0.0f;
