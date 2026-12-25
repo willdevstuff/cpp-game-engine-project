@@ -106,6 +106,9 @@ void Game::ChangeState(GameState newState)
 // This is called soon after the program runs
 ErrorType Game::Setup(bool bFullScreen, HWND hwnd, HINSTANCE hinstance)
 {
+	// Seed the random numbers from the clock, so levels are different each time the game is run
+	srand(static_cast<unsigned int>(time(nullptr)));
+
 	// Create the engines - this should be done before creating other DDraw objects
 	if(FAILED(MyDrawEngine::Start(hwnd, bFullScreen)))
 	{
