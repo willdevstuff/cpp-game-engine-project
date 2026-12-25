@@ -186,6 +186,7 @@
     <ClInclude Include="objecttypes.h" />
     <ClInclude Include="PowerUp.h" />
     <ClInclude Include="rock.h" />
+    <ClInclude Include="ScreenLayout.h" />
     <ClInclude Include="Shapes.h" />
     <ClInclude Include="SoundSystem.h" />
     <ClInclude Include="spaceship.h" />

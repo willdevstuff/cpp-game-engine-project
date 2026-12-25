@@ -110,14 +110,15 @@ void Spaceship::Render()
 		MyDrawEngine::GetInstance()->WriteText(850, 50, L"GOD MODE (F1)", MyDrawEngine::GREEN);
 	}
 
+	const int phaseTextX = MyDrawEngine::GetInstance()->GetScreenWidth() - 220; // measured from the right edge
 	if (!phased && phaseCooldown <= 0) // tell player phase is ready
 	{
-		MyDrawEngine::GetInstance()->WriteText(1700, 50, L"Phase Shift Ready ", MyDrawEngine::GREEN);
+		MyDrawEngine::GetInstance()->WriteText(phaseTextX, 50, L"Phase Shift Ready ", MyDrawEngine::GREEN);
 	}
 	if (!phased && phaseCooldown > 0) // show player phase cooldown
 	{
-		MyDrawEngine::GetInstance()->WriteText(1700, 50, L"Phase Shift Cooldown ", MyDrawEngine::GREEN);
-		MyDrawEngine::GetInstance()->WriteInt(1750, 120, phaseCooldown, MyDrawEngine::GREEN);
+		MyDrawEngine::GetInstance()->WriteText(phaseTextX, 50, L"Phase Shift Cooldown ", MyDrawEngine::GREEN);
+		MyDrawEngine::GetInstance()->WriteInt(phaseTextX + 50, 120, phaseCooldown, MyDrawEngine::GREEN);
 
 	}
 	if (phased) // show phase duration next to ship, also show white image on top of ship and slowly fade it away in line with the timer

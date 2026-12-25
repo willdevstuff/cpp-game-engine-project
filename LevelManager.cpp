@@ -6,6 +6,7 @@
 #include "MousePointer.h"
 #include "EnemyShip.h"
 #include "Missile.h"
+#include "ScreenLayout.h"
 
 const float SHAKE_PER_EXPLOSION = 0.67f; // seconds of screen shake each explosion adds
 
@@ -119,15 +120,19 @@ void LevelManager::Render()
 	if (!isOver) // if game is active, draw some info to the the player
 	{
 		MyDrawEngine* pDraw = MyDrawEngine::GetInstance();
+		const int screenHeight = pDraw->GetScreenHeight();
+
 		pDraw->WriteText(20, 50, L"Level ", MyDrawEngine::GREEN);
 		pDraw->WriteInt(20, 120, levelNumber, MyDrawEngine::GREEN);
-		pDraw->WriteText(20, 400, L"Score ", MyDrawEngine::GREEN);
-		pDraw->WriteInt(20, 470, score, MyDrawEngine::GREEN);
-		pDraw->WriteText(20, 600, L"Time ", MyDrawEngine::GREEN);
-		pDraw->WriteInt(20, 670, endLevelTimer, MyDrawEngine::GREEN);
-		pDraw->WriteText(20, 700, L"Enemies ", MyDrawEngine::GREEN);
-		pDraw->WriteInt(20, 770, numEnemies, MyDrawEngine::GREEN);
 
+		pDraw->WriteText(20, ScaleY(400, screenHeight), L"Score ", MyDrawEngine::GREEN);
+		pDraw->WriteInt(20, ScaleY(470, screenHeight), score, MyDrawEngine::GREEN);
+
+		pDraw->WriteText(20, ScaleY(600, screenHeight), L"Time ", MyDrawEngine::GREEN);
+		pDraw->WriteInt(20, ScaleY(670, screenHeight), endLevelTimer, MyDrawEngine::GREEN);
+
+		pDraw->WriteText(20, ScaleY(700, screenHeight), L"Enemies ", MyDrawEngine::GREEN);
+		pDraw->WriteInt(20, ScaleY(770, screenHeight), numEnemies, MyDrawEngine::GREEN);
 
 		for (int i = 0; i < playerLives; i++) // show loves
 		{
