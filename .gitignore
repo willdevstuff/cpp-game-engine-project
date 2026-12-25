@@ -1,0 +1,14 @@
+# Visual Studio editor cache and build output
+/.vs/
+/Debug/
+/Release/
+/x64/
+*.user
+*.log
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipch
+Debug/
+Release/
