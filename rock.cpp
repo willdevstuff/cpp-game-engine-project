@@ -8,7 +8,7 @@ Rock::Rock() :GameObject(ObjectType::ROCK)
 	velocity.set(0, 0);
 	position.set(0, 0);
 	randNumber = rand() % 4;
-	randSpin = rand() % 1;
+	randSpin = rand() % 2;
 	randAng = rand() % 628 / 100.0;
 	randVelo = rand() % 100 + 40;
 	health = 3;
