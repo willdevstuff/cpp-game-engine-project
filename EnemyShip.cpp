@@ -1,5 +1,6 @@
 #include "EnemyShip.h"
 #include "Missile.h"
+#include "AngleUtils.h"
 
 void EnemyShip::Update(float frametime)
 {
@@ -14,12 +15,7 @@ void EnemyShip::Update(float frametime)
 		Vector2D direction = p_PlayerShip->GetPosition() - position;
 		float desiredAngle = direction.angle();
 
-		float angleDifference = angle = desiredAngle;
-		if (angleDifference > 3.141f) angleDifference -= 6.242f;
-		if (angleDifference < -3.141f) angleDifference += 6.242f;
-
-		if (angleDifference > 0) angle = angle - TURNRATE * frametime;
-		else angle = angle + TURNRATE * frametime;
+		angle = TurnTowards(angle, desiredAngle, TURNRATE * frametime);
 
 
 		if (shotTimer <= 0 && m_shipLevel == 1) // handle shooting for type 1 ships (bullet turrets)

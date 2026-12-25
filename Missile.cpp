@@ -1,5 +1,6 @@
 #include "Missile.h"
 #include "Explosion.h"
+#include "AngleUtils.h"
 // missiles shot by enemies at the player
 void Missile::Update(float frametime)
 {
@@ -8,12 +9,7 @@ void Missile::Update(float frametime)
 	Vector2D direction = pTarget->GetPosition() - position;
 	float desiredAngle = direction.angle();
 
-	float angleDifference = angle = desiredAngle;
-	if (angleDifference > 3.141f) angleDifference -= 6.242f;
-	if (angleDifference < -3.141f) angleDifference += 6.242f;
-
-	if (angleDifference > 0) angle = angle - TURNRATE * frametime;
-	else angle = angle + TURNRATE * frametime;
+	angle = TurnTowards(angle, desiredAngle, TURNRATE * frametime);
 
 	// move towards player
 	velocity.setBearing(angle, 400);
@@ -34,6 +30,7 @@ void Missile::Initialise(Vector2D spawnPosition, GameObject* target, ObjectManag
 {
 	pTarget = target;
 	position = spawnPosition;
+	angle = (pTarget->GetPosition() - position).angle(); // launch facing the target
 	om = pOM;
 	p_soundSystem = soundSys;
 

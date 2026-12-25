@@ -160,16 +160,9 @@ void Spaceship::Update(float frameTime)
 	pInputs->SampleKeyboard(); // sample the keyboard once per frame...
 	pInputs->SampleMouse();
 
-	const float TURNRATE = 5.0f; /// point towards the cursor
+	// point straight at the cursor, with no turn rate, so aiming feels responsive
 	Vector2D direction = pMP->GetPosition() - position;
-	float desiredAngle = direction.angle();
-
-	float angleDifference = angle = desiredAngle;
-	if (angleDifference >  3.141f) angleDifference -= 6.242f;
-	if (angleDifference < -3.141f) angleDifference += 6.242f;
-
-	if (angleDifference > 0) angle = angle - TURNRATE * frameTime;
-	else angle = angle + TURNRATE * frameTime;
+	angle = direction.angle();
 
 	//handle movement inputs
 	if (pInputs->KeyPressed(DIK_W)) { speed.YValue += 800 * frameTime; p_soundSystem->StartEngineSound(); }
