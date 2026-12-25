@@ -86,6 +86,7 @@ void Rock::Initialise(Vector2D spawnPosition, ObjectManager* ObjectManager, Soun
 		case 3: LoadImage(L"assets/rock4.bmp"); break;
 		}
 		position = spawnPosition;
+		collisionShape.PlaceAt(position, collisionSize); // rocks can be created partway through the collision checks, so be ready straight away
 	}
 	else
 	{
