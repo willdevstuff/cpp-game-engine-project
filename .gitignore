@@ -13,3 +13,5 @@
 Debug/
 Release/
 /tests/build/
+.vs/
+/port/out/
